@@ -15,8 +15,7 @@ class TestCase extends \Orchestra\Testbench\TestCase
     public function setUp(): void
     {
         parent::setUp();
-
-        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
+        $this->getEnvironmentSetUp($this->app);
         $this->artisan('migrate', ['--database' => 'testbench'])->run();
 
         $pathToFactories = __DIR__ .'/../database/factories';
@@ -24,6 +23,16 @@ class TestCase extends \Orchestra\Testbench\TestCase
 
 
     }
+
+    /**
+     * Define database migrations for the test environment.
+     */
+    protected function defineDatabaseMigrations()
+    {
+        // Automatically load package migrations during test runs
+        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
+    }
+
 
     protected function getPackageProviders($app)
     {
@@ -35,8 +44,12 @@ class TestCase extends \Orchestra\Testbench\TestCase
             ];
     }
 
+    /**
+     * Define environment setup.
+     */
     protected function getEnvironmentSetUp($app)
     {
+        $app['config']->set('app.env', 'testing');
 
         // app.key is needed for creating hashed passwords.
         $app['config']->set('app.key','base64:Ubu0Hrq9F2uecDIVK8sQdqNfs/PlpP4a7JpPXomBav0=');
